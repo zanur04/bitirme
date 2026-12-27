@@ -20,6 +20,6 @@ class SecurityTest {
     @Test
     void girisYapmadanErisilemez() throws Exception {
         mvc.perform(get("/api/test").accept(MediaType.APPLICATION_JSON))
-           .andExpect(status().isUnauthorized());
+           .andExpect(status().is3xxRedirection());
     }
 }

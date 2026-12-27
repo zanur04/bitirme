@@ -20,8 +20,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/register", "/error").permitAll()
                 .anyRequest().authenticated())
-            .formLogin(Customizer.withDefaults())
-            .httpBasic(Customizer.withDefaults());
+         .formLogin(Customizer.withDefaults());
         return http.build();
     }
 
