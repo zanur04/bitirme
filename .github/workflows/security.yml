@@ -1,0 +1,43 @@
+name: Guvenlik
+on:
+  push:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD":/repo ghcr.io/gitleaks/gitleaks:latest git /repo --redact -v
+
+  osv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker run --rm -v "$PWD":/src ghcr.io/google/osv-scanner:latest scan source -r /src
+
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: chmod +x mvnw && ./mvnw -B -DskipTests package
+      - run: |
+          java -jar target/bitirme-0.0.1-SNAPSHOT.jar &
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/login && break; sleep 2; done
+      - run: |
+          mkdir zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap":/zap/wrk ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:8080 -r rapor.html -I
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-raporu
+          path: zap/rapor.html
