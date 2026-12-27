@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head><meta charset="UTF-8"><title>Ana Sayfa</title></head>
+<body>
+<h1>Hoş geldin, <span th:text="${username}"></span></h1>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Çıkış yap</button>
+</form>
+</body>
+</html>

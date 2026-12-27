@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head><meta charset="UTF-8"><title>Kayıt</title></head>
+<body>
+<h1>Kayıt Ol</h1>
+<p th:if="${error}" th:text="${error}"></p>
+<form th:action="@{/register}" method="post">
+    <p><label>Kullanıcı adı <input type="text" name="username" required></label></p>
+    <p><label>Parola (en az 15 karakter) <input type="password" name="password" required></label></p>
+    <button type="submit">Kaydol</button>
+</form>
+<p><a th:href="@{/login}">Giriş yap</a></p>
+</body>
+</html>
